@@ -15,8 +15,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Ensure telegraf is not preinstalled
-        run: '! command -v telegraf'
+      - name: Remove preinstalled telegraf
+        run: |
+          if command -v telegraf; then
+            sudo apt-get purge -y telegraf
+          fi
 
       - name: Run run.sh with a stub module binary
         run: |
