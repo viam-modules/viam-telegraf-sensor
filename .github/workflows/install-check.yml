@@ -1,0 +1,32 @@
+name: Install check
+
+# Runs on every PR, not just run.sh changes: upstream repo/key changes break installs without any change here.
+on:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  apt-install:
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-22.04, ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Remove preinstalled telegraf
+        run: |
+          if command -v telegraf; then
+            sudo apt-get purge -y telegraf
+          fi
+
+      - name: Run run.sh with a stub module binary
+        run: |
+          printf '#!/bin/sh\necho stub-bin-ran\n' > bin
+          chmod +x bin
+          ./run.sh < /dev/null | tee out.log
+          grep -q stub-bin-ran out.log
+
+      - name: Verify telegraf installed
+        run: telegraf --version

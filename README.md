@@ -19,7 +19,10 @@ Click **Add module**, then enter a name for your sensor and click **Create**.
 
 To use this module, follow the instructions to [add a module from the Viam Registry](https://docs.viam.com/registry/configure/#add-a-modular-resource-from-the-viam-registry) and select the `viam:viam-sensor:telegrafsensor` model from the [`viam-telegraf-sensor` module](https://app.viam.com/module/viam/viam-telegraf-sensor).
 
-This sensor will attempt to automatically setup Telegraf on your device using `apt-get` on Linux or `homebrew` on Mac OS. It has been tested on the following devices 
+This sensor will attempt to automatically setup Telegraf on your device using `apt-get` on Linux or `homebrew` on Mac OS.
+If Telegraf can't be installed automatically (for example, without `apt-get` or `sudo`), [install it manually](https://docs.influxdata.com/telegraf/v1/install/); the module won't start until `telegraf` is on the `PATH`.
+
+It has been tested on the following devices:
 * Raspberry 4/5 running Debian Bookworm
 * Raspberry 4 running Debian Bullseye
 * Orange Pi Zero 3 running OrangeArch 23.07
