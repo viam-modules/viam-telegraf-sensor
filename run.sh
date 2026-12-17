@@ -17,9 +17,9 @@ if [[ $(command -v telegraf) == "" ]]; then
             if command -v apt-get; then
                 if $SUDO -n true 2>&1; then
                     # Verify the primary key fingerprint, not a file hash: InfluxData rotates signing subkeys, which changes the file.
-                    curl -fsSL https://repos.influxdata.com/influxdata-archive.key > influxdata-archive.key
-                    if ! gpg --show-keys --with-fingerprint --with-colons ./influxdata-archive.key 2>&1 | grep -q '^fpr:\+24C975CBA61A024EE1B631787C3D57159FC2F927:$'; then
-                        echo "InfluxData signing key fingerprint mismatch. Aborting Telegraf install."
+                    if ! curl -fsSL https://repos.influxdata.com/influxdata-archive.key > influxdata-archive.key \
+                        || ! gpg --show-keys --with-fingerprint --with-colons ./influxdata-archive.key 2>&1 | grep -q '^fpr:\+24C975CBA61A024EE1B631787C3D57159FC2F927:$'; then
+                        echo "Failed to download or verify InfluxData signing key. Aborting Telegraf install."
                         exit 1
                     fi
                     $SUDO mkdir -p /etc/apt/keyrings
@@ -39,5 +39,10 @@ if [[ $(command -v telegraf) == "" ]]; then
 
 else 
     echo "Telegraf available in the system. Skipping installation."
+fi
+
+if [[ $(command -v telegraf) == "" ]]; then
+    echo "Telegraf is not installed. Not starting the sensor."
+    exit 1
 fi
 exec ./bin "$@"
